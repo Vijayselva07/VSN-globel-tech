@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NY Real Estate — Premium Listings</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C9A84C;--gold2:#E8C97A;--dark:#0A0A0F;--dark2:#12121A;--dark3:#1C1C28;
+  --glass:rgba(255,255,255,0.04);--glass2:rgba(255,255,255,0.08);
+  --border:rgba(201,168,76,0.2);--text:#F0EDE6;--muted:#8B8578;
+  --red:#E05252;--green:#52C07A;
+}
+body{background:var(--dark);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+/* NOISE OVERLAY */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 40px;height:70px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,10,15,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--gold);letter-spacing:1px}
+.nav-logo span{color:var(--text);font-weight:400}
+.nav-links{display:flex;gap:32px;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:.3s;letter-spacing:.5px}
+.nav-links a:hover{color:var(--gold)}
+.nav-cta{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--dark);padding:9px 22px;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;border:none;transition:.3s}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(201,168,76,0.3)}
+.wishlist-btn{position:relative;background:none;border:1px solid var(--border);color:var(--muted);padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;transition:.3s}
+.wishlist-btn:hover{border-color:var(--gold);color:var(--gold)}
+#wish-count{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;width:18px;height:18px;border-radius:50%;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px}
+.hamburger span{display:block;width:24px;height:2px;background:var(--text);transition:.3s}
+
+/* HERO */
+.hero{height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(201,168,76,0.08) 0%,transparent 70%)}
+.hero-bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=1600&q=80') center/cover no-repeat;opacity:0.07}
+.hero-content{position:relative;z-index:1;max-width:800px;padding:0 20px}
+.hero-badge{display:inline-block;background:var(--glass2);border:1px solid var(--border);color:var(--gold);font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 18px;border-radius:20px;margin-bottom:28px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(40px,7vw,90px);font-weight:900;line-height:1.0;margin-bottom:24px}
+.hero h1 em{font-style:normal;color:var(--gold);display:block}
+.hero p{color:var(--muted);font-size:18px;margin-bottom:40px;line-height:1.7}
+.hero-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--dark);padding:14px 36px;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer;border:none;transition:.3s;text-decoration:none}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(201,168,76,0.35)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);padding:14px 36px;border-radius:8px;font-weight:500;font-size:15px;cursor:pointer;transition:.3s}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.hero-stats{display:flex;gap:48px;justify-content:center;margin-top:56px;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:var(--gold)}
+.stat-lbl{color:var(--muted);font-size:13px;margin-top:4px}
+
+/* SEARCH */
+.search-section{padding:40px;background:var(--dark2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.search-inner{max-width:1100px;margin:0 auto}
+.search-bar{display:flex;gap:12px;flex-wrap:wrap}
+.search-bar input,.search-bar select{background:var(--glass2);border:1px solid var(--border);color:var(--text);padding:12px 18px;border-radius:8px;font-size:14px;font-family:inherit;outline:none;transition:.3s;flex:1;min-width:160px}
+.search-bar input::placeholder{color:var(--muted)}
+.search-bar input:focus,.search-bar select:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,168,76,0.1)}
+.search-bar select option{background:var(--dark)}
+.search-bar button{background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;color:var(--dark);padding:12px 28px;border-radius:8px;font-weight:700;cursor:pointer;font-size:14px;white-space:nowrap;transition:.3s}
+.search-bar button:hover{transform:translateY(-1px)}
+
+/* CATEGORIES */
+.categories{padding:32px 40px;max-width:1200px;margin:0 auto;display:flex;gap:12px;flex-wrap:wrap}
+.cat-chip{background:var(--glass);border:1px solid var(--border);color:var(--muted);padding:7px 18px;border-radius:20px;font-size:13px;cursor:pointer;transition:.3s}
+.cat-chip:hover,.cat-chip.active{background:rgba(201,168,76,0.1);border-color:var(--gold);color:var(--gold)}
+
+/* LISTINGS */
+.section{padding:40px;max-width:1200px;margin:0 auto}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+.section-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:700}
+.section-title span{color:var(--gold)}
+.view-toggle{display:flex;gap:8px}
+.toggle-btn{background:var(--glass);border:1px solid var(--border);color:var(--muted);padding:8px 14px;border-radius:6px;cursor:pointer;font-size:16px;transition:.3s}
+.toggle-btn.active{border-color:var(--gold);color:var(--gold)}
+
+/* GRID */
+.listings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:28px}
+.listings-list .listings-grid{grid-template-columns:1fr}
+.listing-card{background:var(--dark2);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:.4s;cursor:pointer;position:relative}
+.listing-card:hover{transform:translateY(-6px);border-color:var(--gold);box-shadow:0 20px 60px rgba(0,0,0,0.4)}
+.card-img{position:relative;height:220px;overflow:hidden}
+.card-img img{width:100%;height:100%;object-fit:cover;transition:.5s}
+.listing-card:hover .card-img img{transform:scale(1.05)}
+.card-badge{position:absolute;top:14px;left:14px;padding:5px 12px;border-radius:5px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.badge-active{background:rgba(82,192,122,0.9);color:#fff}
+.badge-sold{background:rgba(224,82,82,0.9);color:#fff}
+.badge-new{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--dark)}
+.card-wish{position:absolute;top:14px;right:14px;background:rgba(10,10,15,0.7);border:none;color:var(--muted);width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:.3s;backdrop-filter:blur(8px)}
+.card-wish:hover,.card-wish.active{color:var(--red)}
+.card-body{padding:20px}
+.card-cat{font-size:11px;font-weight:600;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+.card-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;margin-bottom:8px;line-height:1.3}
+.card-desc{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-meta{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.meta-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.meta-item svg{width:13px;height:13px;flex-shrink:0}
+.card-footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:14px}
+.card-price{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--gold)}
+.card-price span{font-family:'DM Sans',sans-serif;font-size:12px;color:var(--muted);font-weight:400}
+.card-actions{display:flex;gap:8px}
+.btn-msg{background:var(--glass2);border:1px solid var(--border);color:var(--text);padding:7px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;transition:.3s}
+.btn-msg:hover{border-color:var(--gold);color:var(--gold)}
+.btn-view{background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;color:var(--dark);padding:7px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;transition:.3s}
+.btn-view:hover{transform:translateY(-1px)}
+
+/* MODAL OVERLAY */
+.modal{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal-box{background:var(--dark2);border:1px solid var(--border);border-radius:20px;width:100%;max-width:860px;max-height:90vh;overflow-y:auto;animation:modalIn .3s ease}
+@keyframes modalIn{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-close{position:sticky;top:0;display:flex;justify-content:flex-end;padding:16px 20px 0;background:var(--dark2)}
+.modal-close button{background:var(--glass2);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.3s}
+.modal-close button:hover{border-color:var(--red);color:var(--red)}
+.modal-content{padding:0 32px 32px}
+.modal-img{width:100%;height:300px;object-fit:cover;border-radius:12px;margin-bottom:24px}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.modal-info h2{font-family:'Playfair Display',serif;font-size:28px;margin-bottom:8px}
+.modal-info .price{font-family:'Playfair Display',serif;font-size:26px;color:var(--gold);margin:12px 0}
+.modal-info p{color:var(--muted);line-height:1.7;font-size:14px}
+.modal-details{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.detail-item{background:var(--glass);border:1px solid var(--border);padding:12px;border-radius:8px}
+.detail-item .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.detail-item .value{font-weight:600;font-size:14px}
+.msg-form{background:var(--dark3);border:1px solid var(--border);border-radius:12px;padding:24px}
+.msg-form h3{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:18px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500;letter-spacing:.5px}
+.form-group input,.form-group textarea{width:100%;background:var(--glass);border:1px solid var(--border);color:var(--text);padding:11px 14px;border-radius:8px;font-family:inherit;font-size:14px;outline:none;transition:.3s;resize:vertical}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,168,76,0.1)}
+.form-group textarea{min-height:90px}
+.form-submit{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;color:var(--dark);padding:13px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;transition:.3s;margin-top:4px}
+.form-submit:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(201,168,76,0.3)}
+.success-msg{background:rgba(82,192,122,0.1);border:1px solid rgba(82,192,122,0.3);color:var(--green);padding:12px;border-radius:8px;text-align:center;font-size:14px;margin-top:12px;display:none}
+
+/* WISHLIST PANEL */
+.wish-panel{display:none;position:fixed;top:0;right:0;bottom:0;width:380px;background:var(--dark2);border-left:1px solid var(--border);z-index:150;padding:24px;overflow-y:auto;animation:slideIn .3s ease}
+.wish-panel.open{display:block}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.wish-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.wish-header h3{font-family:'Playfair Display',serif;font-size:22px}
+.wish-close{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer}
+.wish-item{display:flex;gap:12px;background:var(--glass);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px}
+.wish-item img{width:64px;height:64px;object-fit:cover;border-radius:6px;flex-shrink:0}
+.wish-item-info h4{font-size:14px;font-weight:600;margin-bottom:4px}
+.wish-item-info p{color:var(--gold);font-weight:700;font-size:13px}
+.wish-remove{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;align-self:flex-start}
+.wish-remove:hover{color:var(--red)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state .icon{font-size:48px;margin-bottom:16px}
+
+/* FOOTER */
+footer{background:var(--dark2);border-top:1px solid var(--border);padding:60px 40px 30px;margin-top:80px}
+.footer-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
+.footer-brand .logo{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);margin-bottom:12px}
+.footer-brand p{color:var(--muted);font-size:13px;line-height:1.7;max-width:260px}
+.footer-col h4{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.footer-col a{display:block;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:10px;transition:.3s}
+.footer-col a:hover{color:var(--text)}
+.footer-bottom{max-width:1200px;margin:40px auto 0;border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;color:var(--muted);font-size:12px;flex-wrap:wrap;gap:12px}
+.footer-contact{color:var(--muted);font-size:13px;margin-bottom:8px}
+.footer-contact strong{color:var(--text)}
+
+/* TOAST */
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--dark3);border:1px solid var(--border);color:var(--text);padding:14px 28px;border-radius:10px;font-size:14px;z-index:500;transition:.4s;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@media(max-width:900px){
+  .modal-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .hero h1{font-size:42px}
+}
+@media(max-width:600px){
+  nav{padding:0 20px}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .section{padding:24px 16px}
+  .search-section{padding:24px 16px}
+  .categories{padding:20px 16px}
+  .footer-grid{grid-template-columns:1fr}
+  .wish-panel{width:100%}
+  .listings-grid{grid-template-columns:1fr}
+  .hero-stats{gap:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">NEW YORK <span>Real Estate</span></div>
+  <div class="nav-links">
+    <a href="#listings">Listings</a>
+    <a href="#categories">Categories</a>
+    <a href="#contact">Contact</a>
+    <a href="admin.html" target="_blank">Admin</a>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="wishlist-btn" onclick="toggleWishPanel()">❤ Saved <span id="wish-count">0</span></button>
+    <a href="admin.html" class="nav-cta" target="_blank">Post Ad</a>
+    <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge">★ New York's Premier Real Estate</div>
+    <h1>Find Your <em>Dream Property</em> in NYC</h1>
+    <p>Discover premium listings across Manhattan, Brooklyn, Queens and beyond.<br>Luxury apartments, commercial spaces, and exclusive neighborhoods.</p>
+    <div class="hero-actions">
+      <a href="#listings" class="btn-primary">Browse Listings</a>
+      <button class="btn-outline" onclick="showSection('contact')">Contact Agent</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">Total Listings</div></div>
+      <div class="stat"><div class="stat-num" id="stat-active">0</div><div class="stat-lbl">Active Properties</div></div>
+      <div class="stat"><div class="stat-num">5.0★</div><div class="stat-lbl">Agency Rating</div></div>
+      <div class="stat"><div class="stat-num">NYC</div><div class="stat-lbl">54 W 21st St</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="search-section">
+  <div class="search-inner">
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Search by title, location, description..." oninput="filterListings()"/>
+      <select id="cat-filter" onchange="filterListings()">
+        <option value="">All Categories</option>
+        <option value="Apartment">Apartment</option>
+        <option value="Condo">Condo</option>
+        <option value="House">House</option>
+        <option value="Commercial">Commercial</option>
+        <option value="Penthouse">Penthouse</option>
+        <option value="Studio">Studio</option>
+      </select>
+      <select id="price-filter" onchange="filterListings()">
+        <option value="">Any Price</option>
+        <option value="0-500000">Under $500K</option>
+        <option value="500000-1000000">$500K – $1M</option>
+        <option value="1000000-2000000">$1M – $2M</option>
+        <option value="2000000-999999999">$2M+</option>
+      </select>
+      <select id="status-filter" onchange="filterListings()">
+        <option value="">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Sold">Sold</option>
+      </select>
+      <button onclick="filterListings()">🔍 Search</button>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<div class="categories" id="categories">
+  <button class="cat-chip active" onclick="setCat('')">All</button>
+  <button class="cat-chip" onclick="setCat('Apartment')">🏢 Apartment</button>
+  <button class="cat-chip" onclick="setCat('Condo')">🏙️ Condo</button>
+  <button class="cat-chip" onclick="setCat('House')">🏡 House</button>
+  <button class="cat-chip" onclick="setCat('Commercial')">🏬 Commercial</button>
+  <button class="cat-chip" onclick="setCat('Penthouse')">✨ Penthouse</button>
+  <button class="cat-chip" onclick="setCat('Studio')">🛋️ Studio</button>
+</div>
+
+<!-- LISTINGS -->
+<div class="section" id="listings">
+  <div class="section-header">
+    <h2 class="section-title">Premium <span>Listings</span></h2>
+    <div class="view-toggle">
+      <button class="toggle-btn active" onclick="setView('grid',this)" title="Grid">⊞</button>
+      <button class="toggle-btn" onclick="setView('list',this)" title="List">☰</button>
+    </div>
+  </div>
+  <div class="listings-grid" id="listings-grid"></div>
+</div>
+
+<!-- CONTACT -->
+<div class="section" id="contact">
+  <div style="max-width:600px;margin:0 auto;text-align:center">
+    <h2 class="section-title" style="margin-bottom:12px">Contact <span>Our Agency</span></h2>
+    <p style="color:var(--muted);margin-bottom:32px">Reach out to New York Real Estate at 54 W 21st St, New York, NY 10010</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px">
+      <div class="detail-item"><div class="label">Phone</div><div class="value">+1 212-729-6601</div></div>
+      <div class="detail-item"><div class="label">Location</div><div class="value">54 W 21st St, NY</div></div>
+      <div class="detail-item"><div class="label">Rating</div><div class="value" style="color:var(--gold)">★ 5.0 (1 review)</div></div>
+      <div class="detail-item"><div class="label">Type</div><div class="value">Real Estate Agency</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">NEW YORK Real Estate</div>
+      <p>Premier real estate agency serving New York City. Find luxury apartments, condos, and commercial spaces across all five boroughs.</p>
+      <br/>
+      <p class="footer-contact"><strong>📍</strong> 54 W 21st St, New York, NY 10010</p>
+      <p class="footer-contact"><strong>📞</strong> +1 212-729-6601</p>
+    </div>
+    <div class="footer-col">
+      <h4>Listings</h4>
+      <a href="#listings">All Properties</a>
+      <a href="#" onclick="setCat('Apartment')">Apartments</a>
+      <a href="#" onclick="setCat('Condo')">Condos</a>
+      <a href="#" onclick="setCat('Penthouse')">Penthouses</a>
+      <a href="#" onclick="setCat('Commercial')">Commercial</a>
+    </div>
+    <div class="footer-col">
+      <h4>Neighborhoods</h4>
+      <a href="#">Manhattan</a>
+      <a href="#">Brooklyn</a>
+      <a href="#">Queens</a>
+      <a href="#">Bronx</a>
+      <a href="#">Staten Island</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#contact">Contact Us</a>
+      <a href="admin.html" target="_blank">Admin Panel</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 New York Real Estate. All rights reserved.</span>
+    <span>54 W 21st St, New York, NY 10010 · +1 212-729-6601</span>
+  </div>
+</footer>
+
+<!-- DETAIL MODAL -->
+<div class="modal" id="detail-modal">
+  <div class="modal-box">
+    <div class="modal-close"><button onclick="closeModal()">✕</button></div>
+    <div class="modal-content">
+      <img id="m-img" class="modal-img" src="" alt=""/>
+      <div class="modal-grid">
+        <div class="modal-info">
+          <div id="m-cat" style="font-size:11px;font-weight:600;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase;margin-bottom:8px"></div>
+          <h2 id="m-title"></h2>
+          <div class="price" id="m-price"></div>
+          <p id="m-desc" style="color:var(--muted);font-size:14px;line-height:1.7"></p>
+          <div class="modal-details">
+            <div class="detail-item"><div class="label">Location</div><div class="value" id="m-loc"></div></div>
+            <div class="detail-item"><div class="label">Status</div><div class="value" id="m-status"></div></div>
+            <div class="detail-item"><div class="label">Posted</div><div class="value" id="m-date"></div></div>
+            <div class="detail-item"><div class="label">ID</div><div class="value" id="m-id"></div></div>
+          </div>
+        </div>
+        <div class="msg-form">
+          <h3>Send a Message</h3>
+          <div class="form-group"><label>Your Name</label><input id="msg-name" type="text" placeholder="John Smith"/></div>
+          <div class="form-group"><label>Phone Number</label><input id="msg-phone" type="tel" placeholder="+1 555 000 0000"/></div>
+          <div class="form-group"><label>Email Address</label><input id="msg-email" type="email" placeholder="john@email.com"/></div>
+          <div class="form-group"><label>Message</label><textarea id="msg-text" placeholder="I'm interested in this property..."></textarea></div>
+          <button class="form-submit" onclick="sendMessage()">Send Message</button>
+          <div class="success-msg" id="msg-success">✅ Message sent! Our agent will contact you shortly.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WISHLIST PANEL -->
+<div class="wish-panel" id="wish-panel">
+  <div class="wish-header">
+    <h3>Saved Properties</h3>
+    <button class="wish-close" onclick="toggleWishPanel()">✕</button>
+  </div>
+  <div id="wish-list"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_LISTINGS=[
+  {id:'NYC001',title:'Luxury Penthouse — Central Park View',category:'Penthouse',price:4500000,location:'Manhattan, NY',description:'Stunning 4-bedroom penthouse with breathtaking Central Park views. Floor-to-ceiling windows, private terrace, and top-of-the-line finishes throughout.',status:'Active',date:'2026-04-10',image:'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&q=80'},
+  {id:'NYC002',title:'Modern 2BR Condo — Tribeca',category:'Condo',price:1850000,location:'Tribeca, Manhattan',description:'Sleek 2-bedroom condo in the heart of Tribeca. Open floor plan, chef\'s kitchen, doorman building with gym and rooftop access.',status:'Active',date:'2026-04-15',image:'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=600&q=80'},
+  {id:'NYC003',title:'Brooklyn Brownstone — Park Slope',category:'House',price:2200000,location:'Park Slope, Brooklyn',description:'Classic 5-bedroom brownstone on a tree-lined block in Park Slope. Original details preserved with modern updates, private garden, and parking.',status:'Active',date:'2026-04-18',image:'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600&q=80'},
+  {id:'NYC004',title:'Studio Apartment — East Village',category:'Studio',price:420000,location:'East Village, Manhattan',description:'Charming studio in a vibrant neighborhood. Walk-up building, exposed brick, updated kitchen. Perfect for first-time buyers or investors.',status:'Active',date:'2026-04-22',image:'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&q=80'},
+  {id:'NYC005',title:'Commercial Space — Flatiron District',category:'Commercial',price:3100000,location:'Flatiron, Manhattan',description:'Premium ground-floor commercial space in the prestigious Flatiron District. High foot traffic, 3,200 sqft, ideal for retail or restaurant.',status:'Sold',date:'2026-03-30',image:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&q=80'},
+  {id:'NYC006',title:'3BR Apartment — Upper West Side',category:'Apartment',price:2800000,location:'Upper West Side, Manhattan',description:'Spacious pre-war apartment with original hardwood floors, high ceilings, and stunning Hudson River views from every room.',status:'Active',date:'2026-05-01',image:'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80'},
+  {id:'NYC007',title:'Waterfront Condo — Long Island City',category:'Condo',price:990000,location:'Long Island City, Queens',description:'Modern 1-bedroom with sweeping Manhattan skyline views. Floor-to-ceiling windows, concierge, pool, and private outdoor space.',status:'Active',date:'2026-05-03',image:'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80'},
+  {id:'NYC008',title:'Historic Townhouse — Brooklyn Heights',category:'House',price:5200000,location:'Brooklyn Heights, Brooklyn',description:'Magnificent 6-bedroom Federal-style townhouse on one of Brooklyn Heights\' most coveted streets. Original fireplaces, wine cellar, rooftop garden.',status:'Active',date:'2026-05-05',image:'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=600&q=80'},
+];
+
+let listings=[];let wishlist=[];let currentListing=null;
+
+function init(){
+  const stored=localStorage.getItem('nyreListings');
+  if(stored){listings=JSON.parse(stored);}
+  else{listings=[...DEFAULT_LISTINGS];save();}
+  const wStored=localStorage.getItem('nyreWishlist');
+  if(wStored)wishlist=JSON.parse(wStored);
+  renderListings(listings);
+  updateStats();
+  animateStats();
+}
+
+function save(){localStorage.setItem('nyreListings',JSON.stringify(listings));}
+function saveWish(){localStorage.setItem('nyreWishlist',JSON.stringify(wishlist));}
+
+function updateStats(){
+  const total=listings.length;
+  const active=listings.filter(l=>l.status==='Active').length;
+  document.getElementById('stat-total').textContent=total;
+  document.getElementById('stat-active').textContent=active;
+  document.getElementById('wish-count').textContent=wishlist.length;
+}
+
+function animateStats(){
+  document.querySelectorAll('.stat-num').forEach(el=>{
+    const target=parseInt(el.textContent);
+    if(!isNaN(target)){let c=0;const step=Math.ceil(target/30);const t=setInterval(()=>{c=Math.min(c+step,target);el.textContent=c;if(c>=target)clearInterval(t);},40);}
+  });
+}
+
+function renderListings(data){
+  const grid=document.getElementById('listings-grid');
+  if(!data.length){grid.innerHTML='<div class="empty-state"><div class="icon">🏙️</div><p>No listings found</p></div>';return;}
+  grid.innerHTML=data.map(l=>`
+    <div class="listing-card" onclick="openModal('${l.id}')">
+      <div class="card-img">
+        <img src="${l.image}" alt="${l.title}" onerror="this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600&q=80'"/>
+        <span class="card-badge ${l.status==='Sold'?'badge-sold':isNew(l.date)?'badge-new':'badge-active'}">${l.status==='Sold'?'SOLD':isNew(l.date)?'NEW':'ACTIVE'}</span>
+        <button class="card-wish ${wishlist.includes(l.id)?'active':''}" onclick="event.stopPropagation();toggleWish('${l.id}')">♥</button>
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${l.category}</div>
+        <div class="card-title">${l.title}</div>
+        <div class="card-desc">${l.description}</div>
+        <div class="card-meta">
+          <span class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>${l.location}</span>
+          <span class="meta-item">📅 ${formatDate(l.date)}</span>
+        </div>
+        <div class="card-footer">
+          <div class="card-price">$${Number(l.price).toLocaleString()} <span>/property</span></div>
+          <div class="card-actions">
+            <button class="btn-msg" onclick="event.stopPropagation();openModal('${l.id}',true)">💬 Message</button>
+            <button class="btn-view">View →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function isNew(dateStr){const d=new Date(dateStr);const now=new Date();return (now-d)<7*24*3600*1000;}
+function formatDate(ds){return new Date(ds).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+
+function filterListings(){
+  const q=document.getElementById('search-input').value.toLowerCase();
+  const cat=document.getElementById('cat-filter').value;
+  const priceRange=document.getElementById('price-filter').value;
+  const status=document.getElementById('status-filter').value;
+  let data=listings.filter(l=>{
+    const matchQ=!q||l.title.toLowerCase().includes(q)||l.description.toLowerCase().includes(q)||l.location.toLowerCase().includes(q);
+    const matchCat=!cat||l.category===cat;
+    const matchStatus=!status||l.status===status;
+    let matchPrice=true;
+    if(priceRange){const[min,max]=priceRange.split('-').map(Number);matchPrice=l.price>=min&&l.price<=max;}
+    return matchQ&&matchCat&&matchStatus&&matchPrice;
+  });
+  renderListings(data);
+}
+
+function setCat(cat){
+  document.querySelectorAll('.cat-chip').forEach(c=>c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('cat-filter').value=cat;
+  filterListings();
+}
+
+function setView(mode,btn){
+  document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const wrap=document.getElementById('listings');
+  if(mode==='list')wrap.classList.add('listings-list');
+  else wrap.classList.remove('listings-list');
+}
+
+function openModal(id,focusMsg=false){
+  const l=listings.find(x=>x.id===id);
+  if(!l)return;
+  currentListing=l;
+  document.getElementById('m-img').src=l.image;
+  document.getElementById('m-cat').textContent=l.category;
+  document.getElementById('m-title').textContent=l.title;
+  document.getElementById('m-price').textContent='$'+Number(l.price).toLocaleString();
+  document.getElementById('m-desc').textContent=l.description;
+  document.getElementById('m-loc').textContent=l.location;
+  document.getElementById('m-status').textContent=l.status;
+  document.getElementById('m-date').textContent=formatDate(l.date);
+  document.getElementById('m-id').textContent=l.id;
+  document.getElementById('msg-success').style.display='none';
+  document.getElementById('detail-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+  if(focusMsg)setTimeout(()=>document.getElementById('msg-name').focus(),300);
+}
+
+function closeModal(){
+  document.getElementById('detail-modal').classList.remove('open');
+  document.body.style.overflow='';
+  currentListing=null;
+}
+
+function sendMessage(){
+  const name=document.getElementById('msg-name').value.trim();
+  const phone=document.getElementById('msg-phone').value.trim();
+  const email=document.getElementById('msg-email').value.trim();
+  const text=document.getElementById('msg-text').value.trim();
+  if(!name||!phone||!email||!text){showToast('⚠️ Please fill in all fields');return;}
+  const msgs=JSON.parse(localStorage.getItem('nyreMessages')||'[]');
+  msgs.push({id:'MSG'+Date.now(),productId:currentListing.id,productTitle:currentListing.title,productImage:currentListing.image,customerName:name,customerPhone:phone,customerEmail:email,message:text,date:new Date().toISOString(),status:'unread',reply:''});
+  localStorage.setItem('nyreMessages',JSON.stringify(msgs));
+  document.getElementById('msg-name').value='';
+  document.getElementById('msg-phone').value='';
+  document.getElementById('msg-email').value='';
+  document.getElementById('msg-text').value='';
+  document.getElementById('msg-success').style.display='block';
+  showToast('✅ Message sent successfully!');
+}
+
+function toggleWish(id){
+  if(wishlist.includes(id)){wishlist=wishlist.filter(w=>w!==id);showToast('💔 Removed from saved');}
+  else{wishlist.push(id);showToast('❤️ Property saved!');}
+  saveWish();
+  updateStats();
+  renderListings(getCurrentFiltered());
+  renderWishPanel();
+}
+
+function getCurrentFiltered(){
+  const q=document.getElementById('search-input').value.toLowerCase();
+  const cat=document.getElementById('cat-filter').value;
+  return listings.filter(l=>{
+    const matchQ=!q||l.title.toLowerCase().includes(q)||l.location.toLowerCase().includes(q);
+    const matchCat=!cat||l.category===cat;
+    return matchQ&&matchCat;
+  });
+}
+
+function toggleWishPanel(){
+  const p=document.getElementById('wish-panel');
+  p.classList.toggle('open');
+  renderWishPanel();
+}
+
+function renderWishPanel(){
+  const list=document.getElementById('wish-list');
+  const items=listings.filter(l=>wishlist.includes(l.id));
+  if(!items.length){list.innerHTML='<div class="empty-state"><div class="icon">🏠</div><p>No saved properties yet</p></div>';return;}
+  list.innerHTML=items.map(l=>`
+    <div class="wish-item">
+      <img src="${l.image}" alt="${l.title}" onerror="this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=200&q=80'"/>
+      <div class="wish-item-info" onclick="openModal('${l.id}');toggleWishPanel()" style="cursor:pointer;flex:1">
+        <h4>${l.title}</h4>
+        <p>$${Number(l.price).toLocaleString()}</p>
+        <span style="font-size:12px;color:var(--muted)">${l.location}</span>
+      </div>
+      <button class="wish-remove" onclick="toggleWish('${l.id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function toggleMenu(){
+  const links=document.querySelector('.nav-links');
+  links.style.display=links.style.display==='flex'?'none':'flex';
+  links.style.flexDirection='column';
+  links.style.position='fixed';
+  links.style.top='70px';links.style.right='0';links.style.left='0';
+  links.style.background='var(--dark2)';links.style.padding='20px';
+  links.style.borderBottom='1px solid var(--border)';
+}
+
+// Close modal on overlay click
+document.getElementById('detail-modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// Listen for new listings from admin
+window.addEventListener('storage',function(e){
+  if(e.key==='nyreListings'){listings=JSON.parse(e.newValue||'[]');renderListings(listings);updateStats();}
+});
+
+init();
+</script>
+</body>
+</html>
